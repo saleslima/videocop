@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera Link</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="input-group">
+      <label for="senderWhatsapp">WhatsApp Remetente</label>
+      <input type="tel" id="senderWhatsapp" placeholder="+55 (11) 99999-9999" maxlength="19">
+    </div>
+    
+    <div class="input-group">
+      <label for="whatsapp">WhatsApp Destinatário</label>
+      <input type="tel" id="whatsapp" placeholder="+55 (11) 99999-9999" maxlength="19">
+    </div>
+    
+    <button id="generateBtn" class="btn">Gerar Link</button>
+    
+    <div id="cameraContainer" class="camera-container hidden">
+      <video id="videoElement" autoplay playsinline></video>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
