@@ -8,23 +8,38 @@
 </head>
 <body>
   <div class="container">
-    <div class="input-group">
-      <label for="senderWhatsapp">WhatsApp Remetente</label>
-      <input type="tel" id="senderWhatsapp" placeholder="+55 (11) 99999-9999" maxlength="19">
+    <div id="senderView">
+      <div class="input-group">
+        <label for="senderWhatsapp">WhatsApp Remetente</label>
+        <input type="tel" id="senderWhatsapp" placeholder="+55 (11) 99999-9999" maxlength="19">
+      </div>
+      
+      <div class="input-group">
+        <label for="whatsapp">WhatsApp Destinatário</label>
+        <input type="tel" id="whatsapp" placeholder="+55 (11) 99999-9999" maxlength="19">
+      </div>
+      
+      <button id="generateBtn" class="btn">Gerar Link</button>
+      
+      <div id="statusText" class="status-text hidden"></div>
     </div>
     
-    <div class="input-group">
-      <label for="whatsapp">WhatsApp Destinatário</label>
-      <input type="tel" id="whatsapp" placeholder="+55 (11) 99999-9999" maxlength="19">
-    </div>
-    
-    <button id="generateBtn" class="btn">Gerar Link</button>
-    
-    <div id="cameraContainer" class="camera-container hidden">
-      <video id="videoElement" autoplay playsinline></video>
+    <div id="cameraSection" class="camera-section">
+      <h3 class="camera-title">Câmera do Destinatário</h3>
+      <div id="cameraContainer" class="camera-container">
+        <div id="placeholder" class="placeholder">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <p>Aguardando conexão...</p>
+        </div>
+        <video id="videoElement" autoplay playsinline class="hidden"></video>
+      </div>
     </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script type="module" src="script.js"></script>
 </body>
 </html>

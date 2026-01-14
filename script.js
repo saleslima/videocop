@@ -3,32 +3,85 @@ const whatsappInput = document.getElementById('whatsapp');
 const generateBtn = document.getElementById('generateBtn');
 const cameraContainer = document.getElementById('cameraContainer');
 const videoElement = document.getElementById('videoElement');
+const senderView = document.getElementById('senderView');
+const statusText = document.getElementById('statusText');
+const placeholder = document.getElementById('placeholder');
 
-// Verificar se a página foi aberta para ativar câmera
+let peer = null;
+let myPeerId = null;
+
+// Verificar se a página foi aberta como destinatário
 const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get('camera') === 'true') {
-  activateCamera();
+const senderId = urlParams.get('peer');
+
+if (senderId) {
+  // Modo destinatário - conectar e enviar stream
+  recipientMode(senderId);
+} else {
+  // Modo remetente - criar peer e aguardar conexão
+  initializeSender();
 }
 
-// Função para ativar câmera
-async function activateCamera() {
+// Inicializar modo remetente
+function initializeSender() {
+  peer = new Peer();
+  
+  peer.on('open', (id) => {
+    myPeerId = id;
+    console.log('Peer ID:', id);
+  });
+  
+  peer.on('call', (call) => {
+    statusText.textContent = 'Recebendo câmera do destinatário...';
+    statusText.classList.remove('hidden');
+    
+    call.answer(); // Aceitar a chamada sem enviar stream
+    
+    call.on('stream', (remoteStream) => {
+      videoElement.srcObject = remoteStream;
+      placeholder.style.display = 'none';
+      videoElement.classList.remove('hidden');
+      statusText.textContent = 'Câmera do destinatário conectada!';
+      
+      setTimeout(() => {
+        statusText.classList.add('hidden');
+      }, 3000);
+    });
+  });
+}
+
+// Modo destinatário
+async function recipientMode(senderId) {
+  senderView.style.display = 'none';
+  statusText.textContent = 'Conectando...';
+  statusText.classList.remove('hidden');
+  
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ 
       video: { facingMode: 'user' },
       audio: true 
     });
     
-    videoElement.srcObject = stream;
-    cameraContainer.classList.remove('hidden');
+    peer = new Peer();
     
-    // Esconder campos de entrada quando câmera está ativa
-    document.querySelector('.input-group:nth-child(1)').style.display = 'none';
-    document.querySelector('.input-group:nth-child(2)').style.display = 'none';
-    generateBtn.style.display = 'none';
+    peer.on('open', () => {
+      statusText.textContent = 'Enviando sua câmera...';
+      
+      const call = peer.call(senderId, stream);
+      
+      call.on('stream', () => {
+        statusText.textContent = 'Câmera conectada com sucesso!';
+      });
+      
+      call.on('error', (err) => {
+        console.error('Erro na chamada:', err);
+        statusText.textContent = 'Erro ao conectar. Tente novamente.';
+      });
+    });
     
   } catch (error) {
     console.error('Erro ao acessar câmera:', error);
-    alert('Não foi possível acessar a câmera. Verifique as permissões.');
+    statusText.textContent = 'Não foi possível acessar a câmera. Verifique as permissões.';
   }
 }
 
@@ -85,9 +138,14 @@ generateBtn.addEventListener('click', async () => {
     return;
   }
   
-  // Gerar link para ativar câmera
+  if (!myPeerId) {
+    alert('Aguarde a conexão ser estabelecida...');
+    return;
+  }
+  
+  // Gerar link com peer ID
   const currentUrl = window.location.origin + window.location.pathname;
-  const cameraLink = `${currentUrl}?camera=true`;
+  const cameraLink = `${currentUrl}?peer=${myPeerId}`;
   
   // Criar mensagem com o link
   const message = encodeURIComponent(`Acesse este link para ativar sua câmera: ${cameraLink}`);
@@ -95,4 +153,8 @@ generateBtn.addEventListener('click', async () => {
   // Abrir WhatsApp com a mensagem
   const whatsappLink = `https://wa.me/${whatsapp}?text=${message}`;
   window.open(whatsappLink, '_blank');
+  
+  // Mostrar status
+  statusText.textContent = 'Link enviado! Aguardando destinatário...';
+  statusText.classList.remove('hidden');
 });
